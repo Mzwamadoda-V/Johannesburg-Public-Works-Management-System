@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technician Dashboard | Public Works</title>
+    <style>
+        *{ margin:0; padding:0; box-sizing:border-box; }
+        body{
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+        .navbar{
+            background: #003366;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar h1{
+            color: white;
+            font-size: 20px;
+        }
+        .nav-links a{
+            color: #cfe3ff;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 14px;
+        }
+        .nav-links a:hover{
+            color: white;
+        }
+        .container{
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .header{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .header h2{
+            color: #003366;
+        }
+        .tech-badge{
+            background: #5cb85c;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        .card{
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow-x: auto;
+        }
+        table{
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th{
+            background: #003366;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-size: 13px;
+        }
+        td{
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+        tr:hover{
+            background: #fafafa;
+        }
+        .badge{
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .CRITICAL{ background: #ffebee; color: #c62828; }
+        .HIGH{ background: #ffe0b2; color: #e65100; }
+        .MEDIUM{ background: #fff3e0; color: #ef6c00; }
+        .LOW{ background: #e8f5e9; color: #2e7d32; }
+        .OPEN{ background: #ffebee; color: #c62828; }
+        .ASSIGNED{ background: #e3f2fd; color: #1565c0; }
+        .IN_PROGRESS{ background: #ede7f6; color: #5e35b1; }
+        .RESOLVED{ background: #e8f5e9; color: #2e7d32; }
+        .delete-btn{
+            background: #c62828;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .delete-btn:hover{
+            background: #8e0000;
+        }
+        .loading{
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .empty{
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .coordinates{
+            font-family: monospace;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏙️ Johannesburg Public Works</h1>
+        <div class="nav-links">
+            <a href="/">Home</a> <a href="/admin">Update status</a>
+            <a href="/complaints">Complaints</a>
+            <a href="/issues">MySQL Data</a>
+            <a href="/mongodb">MongoDB</a>
+            <a href="/neo4j">Neo4j</a>
+            <a href="/technician/logout">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h2>🔧 Technician Dashboard - Active Complaints</h2>
+            <div class="tech-badge">Logged in as: {{ tech_name }}</div>
+        </div>
+
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Issue Type</th>
+                        <th>Region</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Citizen</th>
+                        <th>Location</th>
+                        <th>Description</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="complaints-table">
+                    <tr><td colspan="9" class="loading">Loading complaints...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function loadComplaints() {
+            try {
+                const response = await fetch('/api/technician/complaints');
+                const data = await response.json();
+                const tbody = document.getElementById('complaints-table');
+
+                if (!Array.isArray(data) || data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="9" class="empty">No complaints found.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.map(complaint => `
+                    <tr>
+                        <td>#${complaint.request_id}</td>
+                        <td>${complaint.issue_type || 'N/A'}</td>
+                        <td>${complaint.region_name || 'N/A'}</td>
+                        <td><span class="badge ${complaint.priority}">${complaint.priority || 'N/A'}</span></td>
+                        <td><span class="badge ${complaint.status}">${complaint.status || 'N/A'}</span></td>
+                        <td>${complaint.citizen_name || 'Anonymous'}</td>
+                        <td class="coordinates">${complaint.latitude || '-'}, ${complaint.longitude || '-'}</td>
+                        <td style="max-width:250px; overflow:hidden; text-overflow:ellipsis;">${complaint.description || 'No description'}</td>
+                        <td><button class="delete-btn" onclick="deleteComplaint(${complaint.request_id})">Delete</button></td>
+                    </tr>
+                `).join('');
+            } catch(error) {
+                console.error(error);
+                document.getElementById('complaints-table').innerHTML = '<tr><td colspan="9" class="loading">Failed to load complaints.</td></tr>';
+            }
+        }
+
+        async function deleteComplaint(requestId) {
+            if (!confirm(`Delete complaint #${requestId}? This will remove it from MySQL, MongoDB, and Neo4j.`)) return;
+
+            try {
+                const response = await fetch('/api/technician/delete_complaint', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ request_id: requestId })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert('Complaint deleted successfully from all databases!');
+                    loadComplaints();
+                } else {
+                    alert('Delete failed: ' + result.error);
+                }
+            } catch(error) {
+                console.error(error);
+                alert('Server error during deletion');
+            }
+        }
+
+        loadComplaints();
+    </script>
+</body>
+</html>

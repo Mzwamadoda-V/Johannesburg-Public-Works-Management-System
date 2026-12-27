@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Johannesburg Public Works</title>
+    <style>
+        *{ margin:0; padding:0; box-sizing:border-box; }
+        body{
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #1a1a1a;
+        }
+        .navbar{
+            background: #003366;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .navbar h1{ color: white; font-size: 20px; }
+        .nav-links a{
+            color: #cfe3ff;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 14px;
+        }
+        .nav-links a:hover{ color: white; }
+        .container{
+            max-width: 1300px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .page-title{ color: #003366; margin-bottom: 20px; }
+        .card{
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow-x: auto;
+        }
+        table{ width: 100%; border-collapse: collapse; }
+        th{
+            background: #003366;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-size: 13px;
+        }
+        td{
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+        tr:hover{ background: #fafafa; }
+        .badge{
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .LOW{ background: #e8f5e9; color: #2e7d32; }
+        .MEDIUM{ background: #fff3e0; color: #ef6c00; }
+        .HIGH{ background: #ffe0b2; color: #e65100; }
+        .CRITICAL{ background: #ffebee; color: #c62828; }
+        .OPEN{ background: #ffebee; color: #c62828; }
+        .ASSIGNED{ background: #e3f2fd; color: #1565c0; }
+        .IN_PROGRESS{ background: #ede7f6; color: #5e35b1; }
+        .RESOLVED{ background: #e8f5e9; color: #2e7d32; }
+        .ESCALATED{ background: #fce4ec; color: #ad1457; }
+        .action-select{
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            background: white;
+            font-size: 12px;
+        }
+        .loading{ text-align: center; color: #666; padding: 30px; }
+        .refresh-btn{
+            background: #185FA5;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .refresh-btn:hover{ background: #003366; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏙️ Johannesburg Public Works</h1>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/complaints">Complaints</a>
+            <a href="/tech-dashboard">Technician Portal</a>
+            <a href="/issues">MySQL Data</a>
+            <a href="/mongodb">MongoDB</a>
+            <a href="/neo4j">Neo4j</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2 class="page-title">📋 Admin Dashboard - All Maintenance Requests</h2>
+        <button class="refresh-btn" onclick="loadRequests()">⟳ Refresh Data</button>
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Issue Type</th><th>Region</th><th>Priority</th>
+                        <th>Status</th><th>Citizen</th><th>Technician</th><th>Date</th><th>Update Status</th>
+                    </tr>
+                </thead>
+                <tbody id="request-table">
+                    <tr><td colspan="9" class="loading">Loading requests...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function loadRequests() {
+            try {
+                const response = await fetch('/api/requests');
+                const data = await response.json();
+                const table = document.getElementById('request-table');
+
+                if (!data.length) {
+                    table.innerHTML = '<tr><td colspan="9" class="loading">No maintenance requests found.</td></tr>';
+                    return;
+                }
+
+                table.innerHTML = data.map(request => `
+                    <tr>
+                        <td>#${request.request_id}</td>
+                        <td>${request.issue_type}</td>
+                        <td>${request.region_name}</td>
+                        <td><span class="badge ${request.priority}">${request.priority}</span></td>
+                        <td><span class="badge ${request.status}">${request.status}</span></td>
+                        <td>${request.citizen_name || 'Anonymous'}</td>
+                        <td>${request.technician || 'Unassigned'}</td>
+                        <td>${request.date_reported || ''}</td>
+                        <td>
+                            <select class="action-select" onchange="updateStatus(${request.request_id}, this.value)">
+                                <option value="OPEN" ${request.status === 'OPEN' ? 'selected' : ''}>OPEN</option>
+                                <option value="ASSIGNED" ${request.status === 'ASSIGNED' ? 'selected' : ''}>ASSIGNED</option>
+                                <option value="IN_PROGRESS" ${request.status === 'IN_PROGRESS' ? 'selected' : ''}>IN PROGRESS</option>
+                                <option value="RESOLVED" ${request.status === 'RESOLVED' ? 'selected' : ''}>RESOLVED</option>
+                                <option value="ESCALATED" ${request.status === 'ESCALATED' ? 'selected' : ''}>ESCALATED</option>
+                            </select>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch(error) {
+                console.error(error);
+                document.getElementById('request-table').innerHTML = '<tr><td colspan="9" class="loading">Failed to load data.</td></tr>';
+            }
+        }
+
+        async function updateStatus(requestId, status) {
+            try {
+                const response = await fetch('/api/update_status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ request_id: requestId, status: status })
+                });
+                if (response.ok) {
+                    loadRequests(); // reload table
+                } else {
+                    alert('Status update failed');
+                }
+            } catch(error) {
+                console.error(error);
+                alert('Error updating status');
+            }
+        }
+
+        loadRequests();
+    </script>
+</body>
+</html>

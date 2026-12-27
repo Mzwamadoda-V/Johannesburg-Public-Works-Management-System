@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Johannesburg Public Works</title>
+    <style>
+        *{ margin:0; padding:0; box-sizing:border-box; }
+        body{ font-family:Arial,sans-serif; background:#f4f6f9; color:#1f2937; }
+        .navbar{
+            background:#003366;
+            padding:16px 28px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            flex-wrap:wrap;
+        }
+        .logo{ color:white; font-size:20px; font-weight:bold; }
+        .nav-links{ display:flex; gap:18px; flex-wrap:wrap; }
+        .nav-links a{ color:#cfe3ff; text-decoration:none; font-size:14px; transition:0.2s; }
+        .nav-links a:hover{ color:white; }
+        .hero{
+            background:linear-gradient(135deg,#003366,#185FA5);
+            color:white;
+            text-align:center;
+            padding:70px 20px;
+        }
+        .hero h1{ font-size:38px; margin-bottom:14px; }
+        .hero p{ max-width:750px; margin:auto; line-height:1.7; opacity:0.95; font-size:16px; }
+        .hero-buttons{ margin-top:30px; }
+        .btn{
+            display:inline-block;
+            text-decoration:none;
+            padding:12px 26px;
+            border-radius:8px;
+            font-weight:bold;
+            margin:6px;
+            transition:0.2s;
+        }
+        .btn-primary{ background:white; color:#003366; }
+        .btn-primary:hover{ background:#e5e5e5; }
+        .btn-secondary{ border:2px solid white; color:white; }
+        .btn-secondary:hover{ background:white; color:#003366; }
+        .stats{
+            max-width:1150px;
+            margin:35px auto;
+            padding:0 20px;
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+            gap:18px;
+        }
+        .stat-card{
+            background:white;
+            border-radius:14px;
+            padding:28px 20px;
+            text-align:center;
+            border:1px solid #e5e7eb;
+            box-shadow:0 2px 8px rgba(0,0,0,0.05);
+        }
+        .stat-number{ font-size:38px; font-weight:bold; margin-bottom:8px; }
+        .stat-label{ font-size:14px; color:#666; }
+        .section{ max-width:1150px; margin:auto; padding:20px; }
+        .section h2{ color:#003366; margin-bottom:20px; font-size:28px; }
+        .card-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+            gap:20px;
+        }
+        .card{
+            background:white;
+            border-radius:14px;
+            padding:24px;
+            border:1px solid #e5e7eb;
+            box-shadow:0 2px 8px rgba(0,0,0,0.05);
+        }
+        .card h3{ color:#003366; margin-bottom:12px; font-size:20px; }
+        .card p{ line-height:1.7; color:#555; font-size:14px; }
+        .card a{
+            display:inline-block;
+            margin-top:18px;
+            text-decoration:none;
+            color:#185FA5;
+            font-weight:bold;
+            font-size:14px;
+        }
+        .card a:hover{ text-decoration:underline; }
+        .status{ margin-top:16px; font-size:13px; font-weight:bold; }
+        .online{ color:#2e7d32; }
+        .offline{ color:#cc0000; }
+        footer{
+            margin-top:40px;
+            background:#003366;
+            color:#cfe3ff;
+            text-align:center;
+            padding:18px;
+            font-size:13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">🏙️ Johannesburg Public Works</div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/complaints">Submit Complaint</a>
+            <a href="/tech-dashboard">Technician Dashboard</a>
+            <a href="/issues">MySQL Data</a>
+            <a href="/mongodb">MongoDB</a>
+            <a href="/neo4j">Neo4j</a>
+            <a href="/technician/login">Tech Login</a>
+        </div>
+    </div>
+
+    <section class="hero">
+        <h1>Infrastructure Monitoring System</h1>
+        <p>
+            Monitor maintenance requests, infrastructure issues, inspections, technicians, and regional infrastructure
+            relationships using MySQL, MongoDB, and Neo4j.
+        </p>
+        <div class="hero-buttons">
+            <a href="/complaints" class="btn btn-primary">Submit Complaint</a>
+            <a href="/tech-dashboard" class="btn btn-secondary">Technician Portal</a>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="stat-card"><div class="stat-number" id="total">0</div><div class="stat-label">Total Requests</div></div>
+        <div class="stat-card"><div class="stat-number" id="critical">0</div><div class="stat-label">Critical</div></div>
+        <div class="stat-card"><div class="stat-number" id="open">0</div><div class="stat-label">Open</div></div>
+        <div class="stat-card"><div class="stat-number" id="resolved">0</div><div class="stat-label">Resolved</div></div>
+    </section>
+
+    <section class="section">
+        <h2>System Components</h2>
+        <div class="card-grid">
+            <div class="card">
+                <h3>🛢️ MySQL Database</h3>
+                <p>Stores maintenance requests, issues, technicians, citizens, regions, and audit logs.</p>
+                <div class="status" id="mysql-status">Checking...</div>
+                <a href="/issues">View MySQL Data →</a>
+            </div>
+            <div class="card">
+                <h3>🍃 MongoDB</h3>
+                <p>Stores inspection reports and infrastructure monitoring documents collected from the field.</p>
+                <div class="status" id="mongo-status">Checking...</div>
+                <a href="/mongodb">MongoDB Dashboard →</a>
+            </div>
+            <div class="card">
+                <h3>🕸️ Neo4j Graph</h3>
+                <p>Displays relationships between regions, technicians, citizens, and infrastructure issues.</p>
+                <div class="status" id="neo4j-status">Checking...</div>
+                <a href="/neo4j">Neo4j Graph →</a>
+            </div>
+            <div class="card">
+                <h3>🔧 Technician Portal</h3>
+                <p>Login to manage complaints, delete resolved issues, and track maintenance progress.</p>
+                <a href="/technician/login">Technician Login →</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>Johannesburg Public Works Department — Multi-Database Infrastructure Platform</footer>
+
+    <script>
+        fetch('/api/stats').then(r=>r.json()).then(d=>{
+            document.getElementById('total').innerText = d.total || 0;
+            document.getElementById('critical').innerText = d.critical || 0;
+            document.getElementById('open').innerText = d.open || 0;
+            document.getElementById('resolved').innerText = d.resolved || 0;
+            document.getElementById('mysql-status').innerHTML = '<span class="online">● Connected</span>';
+        }).catch(()=>document.getElementById('mysql-status').innerHTML='<span class="offline">● Offline</span>');
+
+        fetch('/api/mongo/inspections').then(r=>r.json()).then(()=>{
+            document.getElementById('mongo-status').innerHTML = '<span class="online">● Connected</span>';
+        }).catch(()=>document.getElementById('mongo-status').innerHTML='<span class="offline">● Offline</span>');
+
+        fetch('/api/neo4j/graph').then(r=>r.json()).then(()=>{
+            document.getElementById('neo4j-status').innerHTML = '<span class="online">● Connected</span>';
+        }).catch(()=>document.getElementById('neo4j-status').innerHTML='<span class="offline">● Offline</span>');
+    </script>
+</body>
+</html>

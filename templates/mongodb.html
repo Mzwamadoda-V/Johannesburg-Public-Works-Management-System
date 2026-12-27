@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>MongoDB Inspection Dashboard</title>
+    <style>
+        *{ box-sizing:border-box; margin:0; padding:0; }
+        body{ font-family:Arial,sans-serif; background:#f4f6f9; color:#1a1a1a; }
+        .navbar{
+            background:#003366;
+            padding:14px 24px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+        .navbar h1{ color:white; font-size:18px; }
+        .nav-links a{ color:#9FC8FF; text-decoration:none; margin-left:18px; font-size:14px; }
+        .nav-links a:hover{ color:white; }
+        .container{ max-width:1200px; margin:30px auto; padding:0 20px; }
+        .page-title{ color:#003366; margin-bottom:25px; font-size:28px; }
+        .grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(350px,1fr));
+            gap:20px;
+        }
+        .card{
+            background:white;
+            border-radius:14px;
+            padding:22px;
+            border:1px solid #e2e8f0;
+            transition:0.2s ease;
+        }
+        .card:hover{ transform:translateY(-3px); box-shadow:0 5px 18px rgba(0,0,0,0.08); }
+        .issue-code{ font-size:22px; font-weight:bold; color:#003366; margin-bottom:10px; }
+        .request-id{ font-size:12px; color:#666; margin-bottom:8px; }
+        .issue-type{ font-size:15px; font-weight:bold; color:#185FA5; margin-bottom:10px; }
+        .info{ margin-bottom:8px; font-size:14px; color:#444; }
+        .badge{
+            display:inline-block;
+            margin-top:12px;
+            padding:6px 12px;
+            border-radius:20px;
+            font-size:12px;
+            font-weight:bold;
+            color:white;
+        }
+        .GOOD{ background:#3B6D11; }
+        .FAIR{ background:#CC9900; }
+        .POOR{ background:#CC5500; }
+        .CRITICAL{ background:#A32D2D; }
+        .notes{
+            margin-top:15px;
+            padding-top:15px;
+            border-top:1px solid #eee;
+            color:#555;
+            line-height:1.5;
+            font-size:14px;
+        }
+        .loading, .error, .empty{
+            background:white;
+            padding:30px;
+            border-radius:12px;
+            text-align:center;
+            font-size:16px;
+        }
+        .error{ color:#A32D2D; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏙️ Johannesburg Public Works</h1>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/complaints">Complaints</a>
+            <a href="/tech-dashboard">Technician Portal</a>
+            <a href="/issues">MySQL Data</a>
+            <a href="/mongodb">MongoDB</a>
+            <a href="/neo4j">Neo4j</a>
+        </div>
+    </div>
+    <div class="container">
+        <h2 class="page-title">MongoDB Inspection Dashboard</h2>
+        <div class="grid" id="mongo-grid"><div class="loading">Loading MongoDB inspection data...</div></div>
+    </div>
+    <script>
+        async function loadMongoData(){
+            const grid = document.getElementById('mongo-grid');
+            try{
+                const response = await fetch('/api/mongo/inspections');
+                const data = await response.json();
+                if(!Array.isArray(data) || data.length === 0){
+                    grid.innerHTML = '<div class="empty">No MongoDB inspection records found.</div>';
+                    return;
+                }
+                grid.innerHTML = data.map(item => `
+                    <div class="card">
+                        <div class="issue-code">Issue: ${item.issue_type || 'Unknown'}</div>
+                        <div class="request-id">Request #${item.request_id || 'N/A'}</div>
+                        <div class="issue-type">${item.citizen_name || 'Anonymous'} reported</div>
+                        <div class="info"><strong>Region ID:</strong> ${item.region_id || 'Unknown'}</div>
+                        <div class="info"><strong>Priority:</strong> ${item.priority || 'N/A'}</div>
+                        <div class="info"><strong>Status:</strong> ${item.status || 'OPEN'}</div>
+                        <div class="info"><strong>Coordinates:</strong> ${item.latitude || '-'}, ${item.longitude || '-'}</div>
+                        <span class="badge ${item.condition || 'FAIR'}">${item.condition || 'FAIR'}</span>
+                        <div class="notes"><strong>Description:</strong> ${item.description || 'No notes available.'}</div>
+                    </div>
+                `).join('');
+            }
+            catch(error){
+                console.error(error);
+                grid.innerHTML = '<div class="error">Failed to connect to MongoDB API.</div>';
+            }
+        }
+        loadMongoData();
+    </script>
+</body>
+</html>

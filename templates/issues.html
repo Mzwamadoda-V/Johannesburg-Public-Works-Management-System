@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySQL Issues | Johannesburg Public Works</title>
+    <style>
+        *{ margin:0; padding:0; box-sizing:border-box; }
+        body{ font-family:Arial, sans-serif; background:#f4f6f9; color:#1a1a1a; }
+        .navbar{
+            background:#003366;
+            padding:15px 30px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+        .navbar h1{ color:white; font-size:20px; }
+        .nav-links a{ color:#cfe3ff; text-decoration:none; margin-left:20px; font-size:14px; }
+        .nav-links a:hover{ color:white; }
+        .container{ max-width:1200px; margin:30px auto; padding:0 20px; }
+        .page-title{ color:#003366; margin-bottom:20px; }
+        .card{
+            background:white;
+            border-radius:12px;
+            padding:20px;
+            box-shadow:0 2px 8px rgba(0,0,0,0.08);
+            overflow-x:auto;
+        }
+        table{ width:100%; border-collapse:collapse; }
+        th{ background:#003366; color:white; padding:12px; text-align:left; font-size:14px; }
+        td{ padding:12px; border-bottom:1px solid #eee; font-size:14px; }
+        tr:hover{ background:#fafafa; }
+        .badge{
+            padding:5px 10px;
+            border-radius:20px;
+            font-size:12px;
+            font-weight:bold;
+        }
+        .GOOD{ background:#e8f5e9; color:#2e7d32; }
+        .FAIR{ background:#fff3e0; color:#ef6c00; }
+        .POOR{ background:#ffe0b2; color:#e65100; }
+        .CRITICAL{ background:#ffebee; color:#c62828; }
+        .loading{ text-align:center; color:#666; padding:30px; }
+        .coordinates{ font-family:monospace; color:#555; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏙️ Johannesburg Public Works</h1>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/complaints">Complaints</a>
+            <a href="/tech-dashboard">Technician Portal</a>
+            <a href="/issues">MySQL Data</a>
+            <a href="/mongodb">MongoDB</a>
+            <a href="/neo4j">Neo4j</a>
+        </div>
+    </div>
+    <div class="container">
+        <h2 class="page-title">MySQL Infrastructure Issues Register</h2>
+        <div class="card">
+            <table>
+                <thead><tr><th>ID</th><th>Issue Type</th><th>Region</th><th>Condition</th><th>Last Inspected</th><th>Latitude</th><th>Longitude</th></tr></thead>
+                <tbody id="issues-table"><tr><td colspan="7" class="loading">Loading issues from MySQL...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        async function loadIssues(){
+            try{
+                const response = await fetch('/api/issues');
+                const data = await response.json();
+                const table = document.getElementById('issues-table');
+                if(!data.length){
+                    table.innerHTML = '<tr><td colspan="7" class="loading">No issues found.</td></tr>';
+                    return;
+                }
+                table.innerHTML = data.map(issue => `
+                    <tr>
+                        <td>#${issue.issue_id}</td>
+                        <td>${issue.issue_type}</td>
+                        <td>${issue.region_name}</td>
+                        <td><span class="badge ${issue.issue_condition}">${issue.issue_condition}</span></td>
+                        <td>${issue.last_inspected || 'N/A'}</td>
+                        <td class="coordinates">${issue.latitude || '-'}</td>
+                        <td class="coordinates">${issue.longitude || '-'}</td>
+                    </tr>
+                `).join('');
+            }
+            catch(error){
+                document.getElementById('issues-table').innerHTML = '<tr><td colspan="7" class="loading">Failed to load MySQL data.</td></tr>';
+                console.log(error);
+            }
+        }
+        loadIssues();
+    </script>
+</body>
+</html>

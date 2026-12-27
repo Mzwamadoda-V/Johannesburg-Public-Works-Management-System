@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Complaint | Johannesburg Public Works</title>
+    <style>
+        *{ margin:0; padding:0; box-sizing:border-box; }
+        body{
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #1a1a1a;
+        }
+        .navbar{
+            background: #003366;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .navbar h1{ color: white; font-size: 20px; }
+        .nav-links a{
+            color: #cfe3ff;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 14px;
+        }
+        .nav-links a:hover{ color: white; }
+        .container{
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .card{
+            background: white;
+            border-radius: 14px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        h2{ color: #003366; margin-bottom: 25px; }
+        .form-group{ margin-bottom: 18px; }
+        label{
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #444;
+        }
+        input, select, textarea{
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        textarea{ min-height: 120px; resize: vertical; }
+        .btn{
+            width: 100%;
+            background: #003366;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn:hover{ background: #00509e; }
+        .message{
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .success{
+            background: #e8f7e8;
+            color: #1d6b1d;
+            border-left: 4px solid #1d6b1d;
+        }
+        .error{
+            background: #fdeaea;
+            color: #a11f1f;
+            border-left: 4px solid #a11f1f;
+        }
+        .help-text{
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏙️ Johannesburg Public Works</h1>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/complaints">Complaints</a>
+            <a href="/tech-dashboard">Technician Portal</a>
+            <a href="/issues">MySQL Data</a>
+            <a href="/mongodb">MongoDB</a>
+            <a href="/neo4j">Neo4j</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>Log Infrastructure Complaint</h2>
+
+            <div class="form-group">
+                <label>Issue Type *</label>
+                <select id="issue_type">
+                    <option value="WATER_PIPE">Water Pipe Burst/Leak</option>
+                    <option value="POTHOLE">Pothole</option>
+                    <option value="STREETLIGHT">Streetlight Outage</option>
+                    <option value="STORMWATER">Stormwater Drain Blockage</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Your Name *</label>
+                <input type="text" id="citizen_name" placeholder="Enter your full name">
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number *</label>
+                <input type="text" id="phoneNumber" placeholder="e.g., 0000000000">
+            </div>
+
+            <div class="form-group">
+                <label>Region *</label>
+                <select id="region_id">
+                    <option value="1">Region A (Soweto)</option>
+                    <option value="2">Region B (Sandton)</option>
+                    <option value="3">Region C (Johannesburg CBD)</option>
+                    <option value="4">Region D (Roodepoort)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Priority</label>
+                <select id="priority">
+                    <option value="LOW">Low</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="HIGH">High</option>
+                    <option value="CRITICAL">Critical</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Latitude (optional)</label>
+                <input type="number" step="0.000001" id="latitude" placeholder="-26.2041">
+                <div class="help-text">e.g., -26.2041 for Johannesburg</div>
+            </div>
+
+            <div class="form-group">
+                <label>Longitude (optional)</label>
+                <input type="number" step="0.000001" id="longitude" placeholder="28.0473">
+            </div>
+
+            <div class="form-group">
+                <label>Description *</label>
+                <textarea id="description" placeholder="Describe the issue in detail..."></textarea>
+            </div>
+
+            <button class="btn" onclick="submitComplaint()">Submit Complaint</button>
+            <div id="feedback"></div>
+        </div>
+    </div>
+
+    <script>
+        async function submitComplaint() {
+            const payload = {
+                citizen_name: document.getElementById('citizen_name').value.trim(),
+                phoneNumber: document.getElementById('phoneNumber').value.trim(),
+                region_id: document.getElementById('region_id').value,
+                issue_type: document.getElementById('issue_type').value,
+                priority: document.getElementById('priority').value,
+                latitude: parseFloat(document.getElementById('latitude').value) || 0,
+                longitude: parseFloat(document.getElementById('longitude').value) || 0,
+                description: document.getElementById('description').value.trim()
+            };
+
+            if (!payload.citizen_name || !payload.phoneNumber || !payload.description) {
+                document.getElementById('feedback').innerHTML = `
+                    <div class="message error">
+                        Please complete all required fields (Name, Phone, Description).
+                    </div>
+                `;
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                if (result.success) {
+                    document.getElementById('feedback').innerHTML = `
+                        <div class="message success">
+                            ✅ Complaint submitted successfully! Request #${result.request_id}
+                        </div>
+                    `;
+                    // Clear form
+                    document.querySelectorAll('input, textarea, select').forEach(el => {
+                        if (el.id !== 'region_id' && el.id !== 'priority' && el.id !== 'issue_type')
+                            el.value = '';
+                    });
+                } else {
+                    document.getElementById('feedback').innerHTML = `
+                        <div class="message error">
+                            Failed to submit: ${result.error}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error(error);
+                document.getElementById('feedback').innerHTML = `
+                    <div class="message error">
+                        Server connection failed. Please try again.
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
